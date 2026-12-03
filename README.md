@@ -29,7 +29,7 @@
 
 ---
 
-## What is this?
+## What is this about?
 
 Quantum187 by Darion Kellar merges **all 87 live quantum repos** on
 kimanicollier44-cmyk (57 quantum-named + 23 quantum physics labs + 7
@@ -406,6 +406,37 @@ python -m pytest -q
 # 40 passed
 ```
 
+## How does this work? — step by step
+
+The same pipeline every run, in order:
+
+1. **📥 Load** — `main.py` builds the 187-record `DIVISIONS` registry
+   at import: 87 merged live-repo divisions plus 100 planned
+   divisions, every record the identical shape.
+2. **🗂️ Index** — five dict indexes (`BY_ID`, `BY_NAME`, `BY_CODENAME`,
+   `BY_LANE`, keyword index) are built once, so any later lookup is a
+   single dict hit.
+3. **🧭 Route** — a query (id, name, codename or keyword) resolves
+   through the indexes in O(1); a miss returns `None`, never a scan.
+4. **⚙️ Score** — the generic `division_model()` scores any division
+   deterministically (sha256-seeded, 0–100, STRONG / STEADY /
+   DEVELOPING); `lane_model()` aggregates a whole lane.
+5. **🔁 Cycle** — `q187_cycle()` scores all 187 divisions in id order
+   and signs the pass with a sha256 receipt — the same receipt on
+   every run.
+6. **🧠 SIx Core** — the 5-state Neural Core walks the cycle
+   (LISTENING → THINKING → RESPONDING → LEARNING), appends the receipt
+   to the hash-chained audit ledger, and the 14 HOLD gates block
+   gated actions by construction.
+7. **🏛️ Council** — the Argon 4 DECIDER grades the cycle
+   MAP → MODEL → STRESS → DECIDE, tighten-only: it can lower the
+   verdict or add required actions, never loosen it, and signs a
+   sha256 trace.
+8. **✅ Prove** — `run_checks()` re-asserts the whole contract
+   (418 checks) and the pytest suite re-checks it from outside
+   (40 tests): counts, the 87 / 100 / 187 contract,
+   uniqueness, gates, ledger, decider.
+
 ---
 
 ## Explain each script — with a flowchart per script
@@ -692,6 +723,55 @@ flowchart LR
     87 / 100 split.
 
 ---
+
+## Who is this for? — 🎯
+
+- **Darion Kellar** — the fleet owner: one place to see, count, score
+  and route all 87 live quantum repos plus the 100-repo build roadmap.
+- **Future builders of the planned repos** — every planned division
+  already has an id, codename, lane and purpose, so a repo can be
+  picked up and built in id order without re-planning.
+- **Reviewers and auditors** — anyone who wants to verify a claim in
+  this README can re-run `python main.py checks` and the test suite
+  and watch the code re-prove it.
+- **Contributors and collaborators** — one file, one record shape,
+  one router: the whole system can be learned from `main.py` in one
+  sitting.
+
+## Who is this against? — ⚔️
+
+Not a person — a set of failure modes this design fights by
+construction:
+
+- **🧩 Registry drift** — the 87 / 100 / 187 contract is hard-asserted in the
+  checks, so the base registry every later engine inherits cannot
+  silently change.
+- **👯 Duplicate or colliding repos** — hard checks reject duplicate
+  names and codenames across all 187 divisions.
+- **📢 Oversold plans** — planned divisions are labelled `planned`
+  everywhere; the counts are always stated as 87 merged + 100
+  planned, never blurred into "repos built".
+- **🔓 Loosened safety verdicts** — the DECIDER is tighten-only and
+  the SIx HOLD gates force HOLD; no prompt or parameter can sweeten
+  a verdict.
+- **📦 Dependency rot** — zero runtime dependencies: nothing to
+  install, break, or supply-chain.
+- **🧾 Unverifiable claims** — every headline number (counts,
+  receipt, latency) is measured by the shipped code and re-provable
+  on demand.
+
+## Where to install this? — 📍
+
+- **Any machine with Python 3.12+** — a laptop, a desktop, a small
+  server, or a Raspberry Pi-class board; Linux, macOS or Windows.
+- **Any ordinary working directory** — `git clone` it next to your
+  other projects; no admin rights, no system changes, nothing
+  installed globally.
+- **Inside Docker** — the slim `python:3.12-slim` image runs it in a
+  frozen container (see Step 8 below).
+- **In CI** — the same `ci.yml` smoke run works on any GitHub Actions
+  runner; the engine itself needs no network, no GPU and no quantum
+  hardware anywhere it runs.
 
 ## How to install this? — Step by step
 
